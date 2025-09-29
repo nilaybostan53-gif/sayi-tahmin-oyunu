@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Sayı Tahmin Oyunu</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-image: url('https://cdn.pixabay.com/photo/2020/09/23/03/54/background-5594879_1280.jpg');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            color: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        
+        .container {
+            background: linear-gradient(to right, #7792eb, #f0b7ed);
+            padding: 20px;
+            border-radius: 20px;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .input {
+            text-align: center;
+        }
+        
+        #guessNumber {
+            width: 100%;
+            height: 40px;
+            border-radius: 15px;
+            background-color: black;
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        
+        #btn {
+            background-color: #4F76F6;
+            color: white;
+            width: 50%;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        
+        .message-box,
+        h3 {
+            text-align: center;
+            font-size: 20px;
+            display: inline-block;
+            margin-left: 25px;
+            color: #040b2b;
+        }
+        
+        #btn:hover {
+            background-color: rgb(169, 116, 175);
+        }
+        
+        #btn-restart {
+            background-color: #6584ea;
+            width: 50%;
+            height: 40px;
+            border-radius: 8px;
+            color: white;
+            font-size: medium;
+            font-weight: bold;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+        
+        #btn-restart:hover {
+            background-color: #94abf6;
+        }
+        
+        .button-area {
+            display: flex;
+        }
+        
+        .tries-counter {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #guess-title {
+            margin-right: 5px;
+        }
+        
+        #title {
+            margin-bottom: 10px;
+        }
+        
+        .tries {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #160d4f;
+        }
+        
+         ::placeholder {
+            font-size: 15px;
+            color: rgb(238, 225, 208);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sayı Tahmin Oyunu</h1>
+            <h4>1 ile 100 Arası Bir Sayıyı Tahmin Edebilir Misin?</h4>
+        </div>
+        <div class="input">
+            <input type="number" id="guessNumber" placeholder="Sayıyı Giriniz..." />
+            <div class="button-area">
+                <button id="btn">Tahmin Et</button>
+                <button id="btn-restart">Yeniden Başlat</button>
+            </div>
+        </div>
+        <div class="message-box">
+            <p id="alert"></p>
+            <h3>Kalan Hakkınız:</h3>
+            <h3 id="attempts" class="tries">6</h3>
+            <div class="tries-counter">
+                <h3 id="guess-title">Yapılan Deneme:</h3>
+                <h3 id="guessCount" class="tries">0</h3>
+            </div>
+        </div>
+    </div>
+    <script>
+        const inputValue = document.getElementById("guessNumber");
+        const button = document.getElementById("btn");
+        const restartButton = document.getElementById("btn-restart");
+        const alertBox = document.getElementById("alert");
+        const remainingAttempts = document.getElementById("attempts");
+        const guessCount = document.getElementById("guessCount");
+
+        const minNumber = 1;
+        const maxNumber = 100;
+        const maxAttempts = 6;
+        let number = Math.floor(Math.random() * 100) + 1;
+        let currentTries = 0;
+
+        button.addEventListener("click", guessNumber);
+        restartButton.addEventListener("click", restartGame);
+
+        function guessNumber() {
+            const rawValue = inputValue.value.trim();
+            const userGuess = Number(rawValue);
+
+            // Geçersiz giriş
+            if (rawValue === "" || isNaN(userGuess)) {
+                alertBox.innerHTML = "⚠️ Lütfen bir sayı giriniz!";
+                inputValue.value = "";
+                inputValue.focus();
+                return;
+            }
+
+            // Aralık kontrolü
+            if (userGuess < minNumber || userGuess > maxNumber) {
+                alertBox.innerHTML = `⚠️ ${minNumber} ile ${maxNumber} arasında bir sayı giriniz!`;
+                inputValue.value = "";
+                inputValue.focus();
+                return;
+            }
+
+            currentTries++;
+            const remaining = maxAttempts - currentTries;
+
+            if (userGuess === number) {
+                alertBox.innerHTML = `🎉 Tebrikler! Doğru sayı: ${number}`;
+                button.disabled = true;
+            } else if (userGuess < number) {
+                alertBox.innerHTML = "Daha büyük ↑ bir değer girin.";
+            } else {
+                alertBox.innerHTML = "Daha küçük ↓ bir değer girin.";
+            }
+
+            if (remaining === 0 && userGuess !== number) {
+                alertBox.innerHTML = `❌ Tahmin hakkınız bitti. Doğru sayı: ${number}`;
+                button.disabled = true;
+            }
+
+            remainingAttempts.innerHTML = remaining;
+            guessCount.innerHTML = currentTries;
+
+            inputValue.value = "";
+            inputValue.focus();
+        }
+
+        function restartGame() {
+            number = Math.floor(Math.random() * 100) + 1;
+            currentTries = 0;
+            alertBox.innerHTML = "";
+            remainingAttempts.innerHTML = maxAttempts;
+            guessCount.innerHTML = currentTries;
+            button.disabled = false;
+            inputValue.value = "";
+            inputValue.focus();
+        }
+    </script>
+
+</body>
+
+</html>
